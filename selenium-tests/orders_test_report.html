@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>StyleHub — Orders Module Test Report</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #222; }
+
+    /* ── Header ── */
+    .report-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: #fff; padding: 36px 48px 28px;
+    }
+    .report-header h1 { font-size: 26px; font-weight: 700; letter-spacing: .5px; }
+    .report-header .sub { margin-top: 6px; font-size: 13px; opacity: .65; }
+    .module-tag {
+      display: inline-block; margin-top: 12px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      border-radius: 20px; padding: 4px 14px; font-size: 12px; letter-spacing: .4px;
+    }
+
+    /* ── Summary cards ── */
+    .summary { display: flex; gap: 18px; padding: 28px 48px; flex-wrap: wrap; }
+    .card {
+      background: #fff; border-radius: 14px; padding: 22px 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07); flex: 1; min-width: 140px; text-align: center;
+    }
+    .card .lbl { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; }
+    .card .val { font-size: 38px; font-weight: 800; line-height: 1; }
+    .card.c-total .val { color: #1a1a2e; }
+    .card.c-pass  .val { color: #16a34a; }
+    .card.c-fail  .val { color: #dc2626; }
+    .card.c-rate  .val { font-size: 28px; color: #6366f1; }
+    .card.c-time  .val { font-size: 24px; color: #0ea5e9; }
+
+    /* ── Progress bar ── */
+    .progress-wrap { padding: 0 48px 8px; }
+    .progress-track { height: 10px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .progress-fill  { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#22c55e,#16a34a); }
+    .progress-label { font-size: 12px; color: #888; margin-top: 5px; }
+
+    /* ── Table ── */
+    .table-wrap { padding: 12px 48px 48px; }
+    .section-title { font-size: 15px; font-weight: 600; color: #1a1a2e; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #fff;
+      border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+    thead { background: #1a1a2e; color: #fff; }
+    thead th { padding: 13px 16px; text-align: left; font-size: 12px; letter-spacing: .5px; font-weight: 600; }
+    tbody tr { border-bottom: 1px solid #f0f2f5; transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr.pass-row:hover { background: #f0fdf4; }
+    tbody tr.fail-row { background: #fff8f8; }
+    tbody tr.fail-row:hover { background: #fee2e2; }
+    td { padding: 13px 16px; font-size: 13.5px; vertical-align: top; }
+    .tc-num  { color: #94a3b8; font-size: 12px; width: 36px; }
+    .tc-name { font-weight: 500; }
+    .tc-dur  { color: #64748b; font-size: 12px; white-space: nowrap; }
+    .tc-err  { color: #dc2626; font-size: 11.5px; font-family: monospace; word-break: break-word; max-width: 340px; }
+
+    /* ── Badges ── */
+    .badge { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
+    .badge-pass { background: #dcfce7; color: #15803d; }
+    .badge-fail { background: #fee2e2; color: #b91c1c; }
+
+    footer { text-align: center; padding: 20px; color: #aaa; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="report-header">
+  <h1>🧵 StyleHub — Selenium Test Report</h1>
+  <div class="sub">Generated: 27/03/2026, 10:55:09 &nbsp;|&nbsp; Total duration: 97.09s</div>
+  <div class="module-tag">📦 Module: Orders</div>
+</div>
+
+<div class="summary">
+  <div class="card c-total"><div class="lbl">Total Tests</div><div class="val">15</div></div>
+  <div class="card c-pass"> <div class="lbl">Passed</div>     <div class="val">0</div></div>
+  <div class="card c-fail"> <div class="lbl">Failed</div>     <div class="val">15</div></div>
+  <div class="card c-rate"> <div class="lbl">Pass Rate</div>  <div class="val">0%</div></div>
+  <div class="card c-time"> <div class="lbl">Duration</div>   <div class="val">97.1s</div></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-track">
+    <div class="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-label">0% of tests passed</div>
+</div>
+
+<div class="table-wrap">
+  <div class="section-title">Test Results</div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Test Case</th>
+        <th>Status</th>
+        <th>Duration</th>
+        <th>Error / Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+    <tr class="fail-row">
+      <td class="tc-num">1</td>
+      <td class="tc-name">Orders list page loads after login</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">20313ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, input[type='email'])
+Wait timed out after 6124ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">2</td>
+      <td class="tc-name">Search bar filters orders list</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6363ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, input[placeholder='Search orders'])
+Wait timed out after 6074ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">3</td>
+      <td class="tc-name">Status filter dropdown changes order list</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6255ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, select)
+Wait timed out after 6065ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">4</td>
+      <td class="tc-name">New Order button navigates to /orders/new</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6227ms</td>
+      <td class="tc-err">Waiting for element to be located By(xpath, //a[contains(text(),'New Order')])
+Wait timed out after 6020ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">5</td>
+      <td class="tc-name">New Order form renders Basics, Items, Fabric, Billing sections</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6202ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, form.form)
+Wait timed out after 6060ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">6</td>
+      <td class="tc-name">Customer dropdown loads in New Order form</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6327ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, select)
+Wait timed out after 6204ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">7</td>
+      <td class="tc-name">Add Item button adds a new item row</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6107ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, form.form)
+Wait timed out after 6061ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">8</td>
+      <td class="tc-name">Remove Item button removes an item row</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6187ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, form.form)
+Wait timed out after 6047ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">9</td>
+      <td class="tc-name">Submitting empty form does not navigate away (validation)</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6347ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, form.form)
+Wait timed out after 6059ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">10</td>
+      <td class="tc-name">Admin Orders page loads with stats cards</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6115ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, .stat-card, .stitchmaster-orders)
+Wait timed out after 6082ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">11</td>
+      <td class="tc-name">Admin Orders search bar is functional</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">6270ms</td>
+      <td class="tc-err">Waiting for element to be located By(css selector, input[placeholder*='Search orders'])
+Wait timed out after 6104ms</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">12</td>
+      <td class="tc-name">Admin Orders workflow tabs (Cutting, Sewing, Ready) are clickable</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">3942ms</td>
+      <td class="tc-err">no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=146.0.7680.165)</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">13</td>
+      <td class="tc-name">Clicking View on an order opens order detail page</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">2ms</td>
+      <td class="tc-err">no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=146.0.7680.165)</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">14</td>
+      <td class="tc-name">Order detail page shows Summary, Items, Status sections</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">3ms</td>
+      <td class="tc-err">no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=146.0.7680.165)</td>
+    </tr>
+    <tr class="fail-row">
+      <td class="tc-num">15</td>
+      <td class="tc-name">Status update dropdown present on order detail page</td>
+      <td><span class="badge badge-fail">FAIL</span></td>
+      <td class="tc-dur">3ms</td>
+      <td class="tc-err">no such window: target window already closed
+from unknown error: web view not found
+  (Session info: chrome=146.0.7680.165)</td>
+    </tr></tbody>
+  </table>
+</div>
+
+<footer>StyleHub Orders Module &mdash; Automated Selenium UI Tests</footer>
+</body>
+</html>

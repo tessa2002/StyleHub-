@@ -12,6 +12,7 @@ import {
   FaChevronRight
 } from 'react-icons/fa';
 import DashboardLayout from '../../components/DashboardLayout';
+import API_URL_CONFIG from '../../config';
 import './FabricCatalog.css';
 
 export default function FabricCatalog() {
@@ -26,7 +27,7 @@ export default function FabricCatalog() {
 
   const previousForm = location.state?.previousForm;
 
-  const API_URL = process.env.REACT_APP_API_URL || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5000');
+  const API_URL = API_URL_CONFIG;
 
   const categories = useMemo(() => {
     const counts = fabrics.reduce((acc, f) => {

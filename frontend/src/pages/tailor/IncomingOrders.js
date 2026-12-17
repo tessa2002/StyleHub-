@@ -73,7 +73,11 @@ const IncomingOrders = () => {
         filtered = orders.filter(o => o.status === 'Stitching');
         break;
       case 'fitting':
-        filtered = orders.filter(o => o.status === 'Fitting');
+        filtered = orders.filter(o => 
+          o.status === 'Fitting' || 
+          (o.itemType || '').toLowerCase().includes('alteration') ||
+          (o.serviceType || '').toLowerCase().includes('alteration')
+        );
         break;
       case 'completed':
         filtered = orders.filter(o => o.status === 'Completed');
@@ -389,7 +393,16 @@ const IncomingOrders = () => {
                             <span className="text-slate-700 font-medium">{order.customer?.name || order.customerName || 'Unknown'}</span>
                           </div>
                         </td>
-                        <td className="px-6 py-6 text-slate-600">{order.itemType || 'Custom Order'}</td>
+                        <td className="px-6 py-6 text-slate-600">
+                          <div className="flex flex-col gap-1">
+                            <span>{order.itemType || 'Custom Order'}</span>
+                            {(order.itemType || '').toLowerCase().includes('alteration') && (
+                              <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold w-fit">
+                                ALTERATION REQUEST
+                              </span>
+                            )}
+                          </div>
+                        </td>
                         <td className={`px-6 py-6 font-bold ${isUnassigned ? 'text-primary italic' : 'text-slate-500'}`}>
                           {isUnassigned ? 'Unassigned' : formatDeadline(order.expectedDelivery || order.deliveryDate)}
                         </td>

@@ -215,10 +215,20 @@ router.put('/orders/:id/status', auth, requireTailor, async (req, res) => {
     }
 
     // Send completion email to customer when marked finished
-    if (status === 'Completed') {
+    if (status === 'Ready' || status === 'Completed') {
       try {
-        const fullOrder = await Order.findById(order._id).populate('customer', 'name email');
-        const customerEmail = fullOrder?.customer?.email;
+        const fullOrder = await Order.findById(order._id).populate({
+          path: 'customer',
+          populate: { path: 'user', select: 'email' }
+        });
+        
+        let customerEmail = fullOrder?.customer?.email;
+        
+        // Fallback to linked user account email if customer profile email is missing
+        if (!customerEmail && fullOrder?.customer?.user?.email) {
+          customerEmail = fullOrder.customer.user.email;
+        }
+
         if (customerEmail) {
           const nodemailer = require('nodemailer');
           const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
@@ -244,11 +254,11 @@ router.put('/orders/:id/status', auth, requireTailor, async (req, res) => {
             await transporter.sendMail({
               from: mailFrom,
               to: customerEmail,
-              subject: `Your StyleHub order #${orderIdShort} is finished`,
+              subject: `Your StyleHub order #${orderIdShort} is ready`,
               html: `
                 <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111">
                   <p>Hi ${customerName},</p>
-                  <p>Your ${itemType} (Order #${orderIdShort}) has been marked as <strong>Finished</strong>.</p>
+                  <p>Your ${itemType} (Order #${orderIdShort}) has been marked as <strong>Ready</strong>.</p>
                   <p>You can review details and arrange pickup or delivery from your portal:</p>
                   <p><a href="${portalUrl}/portal/orders" style="background:#ee3a6a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open Customer Portal</a></p>
                   <p style="color:#666">If you did not expect this message, please contact the boutique.</p>
@@ -455,25 +465,45 @@ router.get('/fabrics', auth, requireTailor, async (req, res) => {
 router.get('/fittings', auth, requireTailor, async (req, res) => {
   try {
     const tailorId = req.user._id;
+    console.log('🔍 Fetching fittings for tailor:', tailorId, req.user.name);
+    
+    // Get start of today in UTC/Server time to show all appointments for the current day
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
     
     // Find orders assigned to this tailor
     const orderIds = await Order.find({ assignedTailor: tailorId }).distinct('_id');
+    console.log(`📦 Tailor ${req.user.name} has ${orderIds.length} assigned orders`);
     
-    // Find appointments related to these orders or specifically for this tailor if they were assigned directly (though currently appointments are linked to orders)
+    // Find appointments related to these orders or specifically for this tailor
     const Appointment = require('../models/Appointment');
     const fittings = await Appointment.find({
-      relatedOrder: { $in: orderIds },
-      scheduledAt: { $gte: new Date() },
+      $or: [
+        { relatedOrder: { $in: orderIds } },
+        { assignedTailor: tailorId }
+      ],
+      scheduledAt: { $gte: startOfToday },
       status: { $in: ['Scheduled', 'Pending'] }
     })
     .populate('customer', 'name phone')
-    .populate('relatedOrder', 'orderNumber itemType')
+    .populate('relatedOrder', 'orderNumber itemType fabric notes measurements')
     .sort({ scheduledAt: 1 });
+
+    console.log(`📅 Found ${fittings.length} upcoming/today's fittings for tailor`);
+    if (fittings.length > 0) {
+      console.log('Sample fitting:', {
+        id: fittings[0]._id,
+        customer: fittings[0].customer?.name,
+        service: fittings[0].service,
+        time: fittings[0].scheduledAt,
+        status: fittings[0].status
+      });
+    }
 
     res.json(fittings);
   } catch (error) {
-    console.error('Error fetching tailor fittings:', error);
-    res.status(500).json({ message: 'Server error' });
+    console.error('❌ Error fetching tailor fittings:', error);
+    res.status(500).json({ message: 'Server error: ' + error.message });
   }
 });
 

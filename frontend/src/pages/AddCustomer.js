@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import API_URL from "../config";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import "./AddCustomer.css"; // ✅ Import your CSS
@@ -85,7 +86,7 @@ const AddCustomer = () => {
         notes: customer.notes,
       };
 
-      await axios.post("http://localhost:5000/api/customers", payload);
+      await axios.post(`${API_URL}/api/customers`, payload);
       toast.success("Customer added successfully");
       navigate("/customers");
     } catch (error) {

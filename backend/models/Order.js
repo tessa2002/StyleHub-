@@ -31,7 +31,7 @@ const attachmentSchema = new mongoose.Schema({
 const orderSchema = new mongoose.Schema({
   customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true },
   items: [orderItemSchema],
-  status: { type: String, enum: ['Order Placed', 'Pending', 'Pending Appointment', 'Cutting', 'Stitching', 'Trial', 'Ready', 'Delivered', 'Cancelled'], default: 'Order Placed' },
+  status: { type: String, enum: ['Order Placed', 'Pending', 'Pending Appointment', 'Cutting', 'Stitching', 'Trial', 'Ready', 'Delivered', 'Cancelled', 'Paid'], default: 'Order Placed' },
   totalAmount: { type: Number, default: 0 },
   measurementSnapshot: measurementSnapshotSchema, // snapshot at order time
   orderType: { type: String, default: '' },
@@ -87,6 +87,7 @@ const orderSchema = new mongoose.Schema({
   stage: { type: String, enum: ['Cutting', 'Stitching', 'Finishing', 'Ready'], default: 'Cutting' },
   notes: String,
   attachments: [attachmentSchema],
+  bill: { type: mongoose.Schema.Types.ObjectId, ref: 'Bill' },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Order', orderSchema);

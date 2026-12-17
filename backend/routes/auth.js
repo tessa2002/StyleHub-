@@ -45,8 +45,8 @@ router.post("/register", async (req, res) => {
 
     res.status(201).json({ message: "User registered successfully" });
   } catch (err) {
-    console.error("❌ Register error:", err.message);
-    res.status(500).json({ message: "Server error" });
+    console.error("❌ Register error:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 });
 
@@ -177,8 +177,8 @@ router.post("/login", async (req, res) => {
       user: { id: user._id, name: user.name, email: user.email, role: user.role },
     });
   } catch (err) {
-    console.error("❌ Login error:", err.message);
-    res.status(500).json({ message: "Server error" });
+    console.error("❌ Login error:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 });
 
@@ -203,8 +203,8 @@ router.get("/verify", auth, async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json({ user });
   } catch (err) {
-    console.error("❌ Verify error:", err.message);
-    res.status(500).json({ message: "Server error" });
+    console.error("❌ Verify error:", err);
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 });
 

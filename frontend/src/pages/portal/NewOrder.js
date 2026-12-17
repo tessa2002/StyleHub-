@@ -25,7 +25,9 @@ import {
 } from 'react-icons/fa';
 import DashboardLayout from '../../components/DashboardLayout';
 import DynamicGarmentPreview from '../../components/DynamicGarmentPreview';
+import VirtualPreview from '../../components/VirtualPreview';
 import { toast } from 'react-toastify';
+import API_URL_CONFIG from '../../config';
 import './NewOrder.css';
 import mlService from '../../services/mlService';
 import WebcamBodyScanner from '../../components/WebcamBodyScanner';
@@ -108,6 +110,7 @@ export default function PortalNewOrder() {
       );
 
       if (result.success) {
+        console.log('AI Prediction Success in NewOrder:', result.data);
         const { chest_cm, waist_cm, hips_cm, shoulder_cm } = result.data;
         
         // Update shoulder width if it was detected from image
@@ -120,13 +123,14 @@ export default function PortalNewOrder() {
         
         const newMeasurements = {
           ...measurements,
-          'Chest': (chest_cm * factor).toFixed(1),
-          'Waist': (waist_cm * factor).toFixed(1),
-          'Hips': (hips_cm * factor).toFixed(1),
-          'Shoulder': (shoulder_cm ? shoulder_cm * factor : (mlInputs.shoulder_width_cm * factor)).toFixed(1),
-          'Height': (mlInputs.height_cm * factor).toFixed(1)
+          'Chest': chest_cm ? Number((chest_cm * factor).toFixed(1)) : measurements['Chest'],
+          'Waist': waist_cm ? Number((waist_cm * factor).toFixed(1)) : measurements['Waist'],
+          'Hips': hips_cm ? Number((hips_cm * factor).toFixed(1)) : measurements['Hips'],
+          'Shoulder': shoulder_cm ? Number((shoulder_cm * factor).toFixed(1)) : Number((mlInputs.shoulder_width_cm * factor).toFixed(1)),
+          'Height': Number((mlInputs.height_cm * factor).toFixed(1))
         };
         
+        console.log('Setting new measurements:', newMeasurements);
         setMeasurements(newMeasurements);
         setMeasurementMode('new');
         toast.success('✨ AI successfully estimated your measurements!');
@@ -143,6 +147,25 @@ export default function PortalNewOrder() {
   const handleMlInputChange = (e) => {
     const { name, value } = e.target;
     setMlInputs(prev => ({ ...prev, [name]: Number(value) }));
+  };
+
+  const handleFileUploadMeasurement = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check if it's an image
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target.result;
+      toast.info('📸 Image uploaded. Analyzing body measurements...');
+      await handlePredictMeasurements(base64);
+    };
+    reader.readAsDataURL(file);
   };
   
   // Advanced Customization State
@@ -188,7 +211,7 @@ export default function PortalNewOrder() {
     
     // Base fabric requirements (in meters) for different garments
     const fabricRequirements = {
-      'Saree': 5.5, // Standard saree length
+      'Saree': 5.68, // Resulting in 6.25 meters with 10% wastage
       'Kurthi': Math.max(2.5, (height / 100) * 1.5), // Based on height
       'Short Kurthi': Math.max(1.5, (height / 100) * 1.0),
       'Lehenga': Math.max(4.0, (height / 100) * 2.5 + (hips / 100) * 0.5),
@@ -202,6 +225,8 @@ export default function PortalNewOrder() {
       'Crop Top & Skirt': Math.max(2.5, (height / 100) * 1.5),
       'Jacket': Math.max(1.5, (chest / 100) * 1.2),
       'Blouse': Math.max(1.0, (chest / 100) * 0.8),
+      'Peplum Top': Math.max(1.5, (chest / 100) * 1.2),
+      'Flared Skirt': Math.max(2.5, (height / 100) * 1.5 + (hips / 100) * 0.5),
       'Dupatta': 2.5,
       'Pants': Math.max(2.0, (height / 100) * 1.2),
       'Skirt': Math.max(2.0, (height / 100) * 1.3),
@@ -232,9 +257,7 @@ export default function PortalNewOrder() {
     { name: 'Silver', hex: '#c0c0c0' }
   ];
   
-  const API_URL = process.env.REACT_APP_API_URL !== undefined 
-    ? process.env.REACT_APP_API_URL 
-    : (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5000');
+  const API_URL = API_URL_CONFIG;
   const api = axios.create({ baseURL: API_URL });
   api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
@@ -265,6 +288,8 @@ export default function PortalNewOrder() {
       'Crop Top & Skirt': 2500,
       'Jacket': 2000,
       'Blouse': 1200,
+      'Peplum Top': 1800,
+      'Flared Skirt': 2200,
       'Dupatta': 800,
       'Pants': 1800,
       'Skirt': 1500,
@@ -353,6 +378,8 @@ export default function PortalNewOrder() {
     'Crop Top & Skirt': 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&q=80&w=800',
     'Jacket': 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?auto=format&fit=crop&q=80&w=800',
     'Blouse': 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&q=80&w=800',
+    'Peplum Top': 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&q=80&w=800',
+    'Flared Skirt': 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&q=80&w=800',
     'Dupatta': 'https://images.unsplash.com/photo-1610030469915-9a88e479c982?auto=format&fit=crop&q=80&w=800',
     'Pants': 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&q=80&w=800',
     'Skirt': 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&q=80&w=800',
@@ -477,13 +504,15 @@ export default function PortalNewOrder() {
         { id: 'Traditional', icon: '🥻', label: 'Traditional' },
         { id: 'Designer', icon: '✨', label: 'Designer' },
         { id: 'Contemporary', icon: '🎨', label: 'Contemporary' },
-        { id: 'Lehenga Style', icon: '👗', label: 'Lehenga Style' }
+        { id: 'Lehenga Style', icon: '👗', label: 'Lehenga Style' },
+        { id: 'Mermaid', icon: '🧜‍♀️', label: 'Mermaid' }
       ],
       necklines: [
         { id: 'Round', icon: '○', label: 'Round' },
         { id: 'V-Neck', icon: '∨', label: 'V-Neck' },
         { id: 'Square', icon: '⊔', label: 'Square' },
-        { id: 'Boat', icon: '—', label: 'Boat' }
+        { id: 'Boat', icon: '—', label: 'Boat' },
+        { id: 'Sweetheart', icon: '♡', label: 'Sweetheart' }
       ],
       sleeves: ['Sleeveless', 'Short Sleeve', '3/4 Sleeve', 'Full Sleeve', 'Bell Sleeve', 'Puff Sleeve']
     },
@@ -647,6 +676,8 @@ export default function PortalNewOrder() {
     'Crop Top & Skirt': ['Chest', 'Waist', 'Hips', 'Crop Top Length', 'Skirt Length'],
     'Jacket': ['Chest', 'Waist', 'Shoulder', 'Jacket Length', 'Sleeve Length'],
     'Blouse': ['Chest', 'Waist', 'Shoulder', 'Blouse Length', 'Sleeve Length'],
+    'Peplum Top': ['Chest', 'Waist', 'Shoulder', 'Length', 'Sleeve Length'],
+    'Flared Skirt': ['Waist', 'Hips', 'Skirt Length'],
     'Dupatta': ['Length', 'Width'],
     'Pants': ['Waist', 'Hips', 'Thigh', 'Pant Length', 'Bottom Opening'],
     'Skirt': ['Waist', 'Hips', 'Skirt Length'],
@@ -1350,6 +1381,33 @@ export default function PortalNewOrder() {
                       <FaCamera /> Scan Body
                     </button>
                     <button 
+                      className="btn-ai-upload" 
+                      onClick={() => document.getElementById('bodyPhotoUpload').click()}
+                      disabled={predicting}
+                      style={{ 
+                        background: '#f8fafc', 
+                        color: '#64748b', 
+                        border: '1px solid #e2e8f0',
+                        padding: '12px',
+                        borderRadius: '10px',
+                        fontWeight: '700',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <FaCloudUploadAlt /> Upload
+                    </button>
+                    <input 
+                      type="file" 
+                      id="bodyPhotoUpload" 
+                      hidden 
+                      accept="image/*"
+                      onChange={handleFileUploadMeasurement}
+                    />
+                    <button 
                       className="btn-ai-predict" 
                       onClick={() => handlePredictMeasurements()}
                       disabled={predicting}
@@ -1418,24 +1476,20 @@ export default function PortalNewOrder() {
                 <div className="studio-canvas">
                   <div className="canvas-header-ai">
                     <div className="canvas-title-group">
-                      <span className="ai-3d-badge">Virtual Preview</span>
                       <span className="garment-type-badge">{garmentType}</span>
                     </div>
                     {bodyShape && <span className="shape-tag">Tailored for: <strong>{bodyShape}</strong></span>}
                   </div>
                   <div className="garment-render 3d-effect">
-                    <DynamicGarmentPreview
-                      garmentType={garmentType}
-                      measurements={measurementMode === 'saved' ? profile.customer?.measurements : measurements}
-                      bodyShape={bodyShape}
-                      silhouette={silhouette}
-                      neckline={neckline}
-                      sleeve={sleeve}
-                      selectedFabric={selectedFabric}
-                      hasLining={hasLining}
-                      hasEmbroidery={hasEmbroidery}
-                      embroideryDetails={embroideryDetails}
-                    />
+                    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', borderRadius: '12px' }}>
+                      <VirtualPreview 
+                        garmentType={garmentType}
+                        bodyShape={bodyShape}
+                        silhouette={silhouette}
+                        neckline={neckline}
+                        sleeve={sleeve}
+                      />
+                    </div>
                   </div>
                   
                   <div className="canvas-footer-info">

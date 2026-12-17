@@ -331,27 +331,27 @@
 /* AI Predictor Tool - Actions */
 .ai-actions-row-v2 {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 
-.btn-ai-scan {
+.btn-ai-scan, .btn-ai-upload {
   background: #fdf2f8;
   color: #db2777;
   border: 1px solid #db2777;
-  padding: 12px;
+  padding: 10px;
   border-radius: 10px;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-.btn-ai-scan:hover:not(:disabled) {
+.btn-ai-scan:hover:not(:disabled), .btn-ai-upload:hover:not(:disabled) {
   background: #db2777;
   color: white;
 }

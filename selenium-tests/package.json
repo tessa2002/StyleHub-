@@ -1,0 +1,11 @@
+{
+  "name": "stylehub-selenium-tests",
+  "version": "1.0.0",
+  "description": "StyleHub UI Selenium Tests",
+  "scripts": {
+    "test": "node stylehub_ui_tests.js"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.18.1"
+  }
+}

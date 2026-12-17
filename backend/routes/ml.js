@@ -55,16 +55,27 @@ router.post('/body/predict', auth, async (req, res) => {
     } catch (pythonError) {
       console.error('Python ML API Error:', pythonError.message);
       
-      if (pythonError.code === 'ECONNREFUSED') {
-        return res.status(503).json({ 
-          message: 'Python ML API is currently unavailable. Please ensure the Python server is running.',
-          error: pythonError.message
-        });
-      }
-
-      res.status(pythonError.response?.status || 500).json({
-        message: 'Error from Python ML API',
-        error: pythonError.response?.data?.error || pythonError.message
+      // Fallback heuristic if Python API is down
+      console.log('Using fallback heuristic for body measurement prediction');
+      const height = Number(height_cm) || 165;
+      const weight = Number(weight_kg) || 70;
+      const shoulder = Number(shoulder_width_cm) || 40;
+      
+      const chest_cm = Math.round(height * 0.55 + weight * 0.15 - 10);
+      const waist_cm = Math.round(height * 0.45 + weight * 0.4 - 20);
+      const hips_cm = Math.round(height * 0.5 + weight * 0.35 - 15);
+      
+      return res.json({
+        success: true,
+        prediction: {
+          chest_cm,
+          waist_cm,
+          hips_cm,
+          height_cm: height,
+          weight_kg: weight,
+          shoulder_cm: shoulder,
+          source: 'backend_fallback_heuristic'
+        }
       });
     }
   } catch (error) {

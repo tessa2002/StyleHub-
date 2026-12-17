@@ -200,6 +200,7 @@ const Orders = () => {
       case 'Ready': case 'READY': return '#10b981';
       case 'Delivered': return '#059669';
       case 'Order Placed': return '#3b82f6';
+      case 'Paid': return '#2563eb';
       default: return '#6b7280';
     }
   };
@@ -484,9 +485,9 @@ const Orders = () => {
                     {getPriorityBadge(order.priority)}
                   </div>
                   <div className="actions">
-                    {/* Show assign button for unassigned orders with status "Order Placed" */}
+                    {/* Show assign button for unassigned orders with status "Order Placed", "Pending", or "Paid" */}
                     {(!order.assignedTailor || order.assignedTailor === null) && 
-                     ['Order Placed', 'Pending'].includes(order.status) ? (
+                     ['Order Placed', 'Pending', 'Paid'].includes(order.status) ? (
                       <button 
                         className="assign-btn"
                         onClick={() => handleOpenAssignModal(order)}

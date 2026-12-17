@@ -281,6 +281,21 @@ router.post('/verify-payment', async (req, res) => {
             bill.recomputeStatus();
             await bill.save();
 
+            // Update associated order status to "Pending" if fully paid
+            if (bill.status === 'Paid') {
+              try {
+                const Order = require('../models/Order');
+                const order = await Order.findById(bill.order);
+                if (order && (order.status === 'Order Placed' || order.status === 'Pending')) {
+                  order.status = 'Paid'; // Change to "Paid" after successful payment
+                  await order.save();
+                  console.log('✅ Associated order status updated to Paid');
+                }
+              } catch (orderErr) {
+                console.warn('⚠️ Failed to update order status:', orderErr.message);
+              }
+            }
+
             // Create payment record
             await Payment.create({
               bill: bill._id,

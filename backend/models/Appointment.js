@@ -10,7 +10,8 @@ const appointmentSchema = new mongoose.Schema({
   approved: { type: Boolean, default: false },
   approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   approvedAt: { type: Date },
-  relatedOrder: { type: mongoose.Schema.Types.ObjectId, ref: 'Order' }
+  relatedOrder: { type: mongoose.Schema.Types.ObjectId, ref: 'Order' },
+  assignedTailor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Appointment', appointmentSchema);

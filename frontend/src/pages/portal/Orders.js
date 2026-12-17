@@ -18,7 +18,8 @@ import {
   FaCrown,
   FaRegCalendarAlt,
   FaMoneyBillWave,
-  FaWallet
+  FaWallet,
+  FaCalendarAlt
 } from 'react-icons/fa';
 import { GiAmpleDress, GiTrousers, GiSuitcase } from 'react-icons/gi';
 import { toast } from 'react-toastify';
@@ -52,7 +53,6 @@ export default function OrdersPage() {
         setError('');
         const { data } = await axios.get('/api/portal/orders');
         setOrders(data.orders || []);
-        
         // Check if redirected from successful payment
         const params = new URLSearchParams(window.location.search);
         if (params.get('paymentSuccess') === '1') {
@@ -60,8 +60,9 @@ export default function OrdersPage() {
             position: 'top-center',
             autoClose: 5000,
           });
-          // Clean up URL
+          // Clean up URL and refetch data
           window.history.replaceState({}, '', '/portal/orders');
+          load();
         }
       } catch (e) {
         console.error('Failed to load orders', e);
@@ -250,24 +251,9 @@ export default function OrdersPage() {
 }
 
 function OrderCard({ order, onView }) {
-  const [bill, setBill] = React.useState(null);
-  const [loading, setLoading] = React.useState(true);
+  const bill = order.bill;
+  const [loading, setLoading] = React.useState(false);
   const [downloadingReceipt, setDownloadingReceipt] = React.useState(false);
-
-  React.useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const { data } = await axios.get(`/api/portal/bills/by-order/${order._id}`);
-        if (active) setBill(data.bill);
-      } catch {
-        if (active) setBill(null);
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => { active = false; };
-  }, [order._id]);
 
   const downloadReceipt = async (e) => {
     e.stopPropagation();
@@ -343,6 +329,12 @@ function OrderCard({ order, onView }) {
             <span className="detail-label">TOTAL</span>
             <span className="detail-value">₹{Number(order.totalAmount || 0).toLocaleString()}</span>
           </div>
+          {order.assignedTailor && (
+            <div className="detail-col">
+              <span className="detail-label">TAILOR</span>
+              <span className="detail-value">{order.assignedTailor.name}</span>
+            </div>
+          )}
         </div>
       </div>
       <div className="card-actions-v2">
@@ -359,6 +351,19 @@ function OrderCard({ order, onView }) {
             <FaWallet />
           </button>
         )}
+        <button 
+          className="action-btn appointment" 
+          title="Book Appointment" 
+          onClick={(e) => { 
+            e.stopPropagation(); 
+            const orderId = order._id;
+            const tailorId = order.assignedTailor?._id || '';
+            const tailorName = order.assignedTailor?.name || '';
+            window.location.href = `/portal/appointments?orderId=${orderId}&tailorId=${tailorId}&tailorName=${encodeURIComponent(tailorName)}`; 
+          }}
+        >
+          <FaCalendarAlt />
+        </button>
       </div>
     </div>
   );

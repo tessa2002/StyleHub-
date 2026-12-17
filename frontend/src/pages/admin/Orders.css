@@ -384,7 +384,7 @@
 
 .table-header {
   display: grid;
-  grid-template-columns: 80px 140px 1fr 80px 80px 40px;
+  grid-template-columns: 80px 140px 1fr 80px 80px 100px;
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid #f0f0f0;
@@ -397,7 +397,7 @@
 
 .table-row {
   display: grid;
-  grid-template-columns: 80px 140px 1fr 80px 80px 40px;
+  grid-template-columns: 80px 140px 1fr 80px 80px 100px;
   gap: 8px;
   padding: 10px 0;
   border-bottom: 1px solid #f8f8f8;
@@ -732,7 +732,7 @@
   
   .table-header,
   .table-row {
-    grid-template-columns: 60px 100px 1fr 60px 50px 25px;
+    grid-template-columns: 60px 100px 1fr 60px 50px 70px;
     gap: 4px;
     font-size: 9px;
   }

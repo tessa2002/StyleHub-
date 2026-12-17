@@ -337,10 +337,29 @@ router.get('/orders', auth, allowRoles('Customer'), async (req, res) => {
       return res.status(404).json({ message: 'Customer profile not found' });
     }
     
-    const orders = await Order.find({ customer: customer._id }).sort({ createdAt: -1 });
-    console.log('✅ Found', orders.length, 'orders for customer:', customer._id);
+    let orders = await Order.find({ customer: customer._id }).populate('assignedTailor', 'name').populate('bill').sort({ createdAt: -1 });
     
-    res.json({ orders });
+    // FIX: If bill field is missing in DB but exists in Bill collection, link it
+    const Bill = require('../models/Bill');
+    const ordersWithBills = [];
+    
+    for (let order of orders) {
+      if (!order.bill) {
+        const bill = await Bill.findOne({ order: order._id });
+        if (bill) {
+          await Order.updateOne({ _id: order._id }, { bill: bill._id });
+          // Fetch the updated order with population
+          const updatedOrder = await Order.findById(order._id).populate('assignedTailor', 'name').populate('bill').lean();
+          ordersWithBills.push(updatedOrder);
+          continue;
+        }
+      }
+      ordersWithBills.push(order.toObject ? order.toObject() : order);
+    }
+    
+    console.log('✅ Found', ordersWithBills.length, 'orders for customer:', customer._id);
+    
+    res.json({ orders: ordersWithBills });
   } catch (err) {
     console.error('❌ Error fetching orders:', err.message);
     console.error('Error details:', err);
@@ -426,7 +445,8 @@ router.get('/bills/by-order/:orderId', auth, allowRoles('Customer'), async (req,
         
         // Update the order with correct totalAmount
         order.totalAmount = amount;
-        await order.save();
+        order.bill = bill._id;
+      await order.save();
       }
       
       try {
@@ -474,7 +494,11 @@ router.post('/bills/:id/pay', auth, allowRoles('Customer'), async (req, res) => 
   if (!order) return res.status(403).json({ message: 'Not authorized to pay this bill' });
   bill.amountPaid = bill.amount; // mark as fully paid
   bill.recomputeStatus();
+  if (bill.status === 'Paid') {
+    order.status = 'Paid';
+  }
   await bill.save();
+  await order.save();
   res.json({ success: true, bill: { _id: bill._id, status: bill.status, amount: bill.amount, amountPaid: bill.amountPaid } });
 });
 
@@ -764,14 +788,15 @@ router.post('/orders', auth, allowRoles('Customer'), async (req, res) => {
         payments: [],
       });
       billId = bill._id;
+      order.bill = billId; // Link bill to order
       console.log('💳 Bill generated:', billId, 'Amount:', totalAmount);
       
       // Add note to order if it's own fabric (appointment needed later)
       if (isOwnFabricOrder) {
         console.log('📦 Own fabric order detected - bill created, customer can pay now');
         order.notes = (order.notes ? order.notes + '\n\n' : '') + '📦 Customer bringing own fabric - Appointment required for fabric verification';
-        await order.save();
       }
+      await order.save(); // Save order with bill link and optional notes
     } catch (billError) {
       console.warn('⚠️ Failed to generate bill:', billError.message);
       // Continue even if bill generation fails
@@ -805,7 +830,7 @@ router.post('/appointments', auth, allowRoles('Customer'), async (req, res) => {
     
     console.log('👥 Customer found:', customer._id);
     
-    const { service, scheduledAt, notes, relatedOrder } = req.body;
+    const { service, scheduledAt, notes, relatedOrder, assignedTailor } = req.body;
     
     // Validate required fields
     if (!service) {
@@ -841,7 +866,8 @@ router.post('/appointments', auth, allowRoles('Customer'), async (req, res) => {
       notes: notes ? notes.trim() : '',
       status: 'Pending', // Start as Pending until admin approves
       approved: false,
-      relatedOrder: relatedOrder || null
+      relatedOrder: relatedOrder || null,
+      assignedTailor: assignedTailor || null
     };
     
     console.log('📝 Appointment data:', JSON.stringify(appointmentData, null, 2));
@@ -880,8 +906,21 @@ router.post('/appointments', auth, allowRoles('Customer'), async (req, res) => {
         });
       }
       console.log(`✅ Admin notifications created for ${adminUsers.length} admins`);
+
+      // ALSO notify the assigned tailor if provided
+      if (assignedTailor) {
+        await Notification.createNotification({
+          recipientId: assignedTailor,
+          message: `📅 New fitting booked by ${customerName} for ${service} on ${appointmentDate.toLocaleDateString()} at ${appointmentDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`,
+          type: 'info',
+          priority: 'high',
+          relatedAppointment: appt._id,
+          actionUrl: '/dashboard/tailor/appointments'
+        });
+        console.log(`✅ Tailor notification created for ${assignedTailor}`);
+      }
     } catch (notifError) {
-      console.error('⚠️ Failed to create admin notifications:', notifError);
+      console.error('⚠️ Failed to create notifications:', notifError);
     }
     
     res.status(201).json({ 

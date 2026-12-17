@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import API_URL_CONFIG from '../../config';
 
 export default function EmbroiderySpec() {
   const navigate = useNavigate();
@@ -22,9 +23,7 @@ export default function EmbroiderySpec() {
     { name: 'Silver', hex: '#c0c0c0', code: 'Metallic #S' }
   ];
   const [selectedColors, setSelectedColors] = useState([]);
-  const API_URL = process.env.REACT_APP_API_URL !== undefined 
-    ? process.env.REACT_APP_API_URL 
-    : (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5000');
+  const API_URL = API_URL_CONFIG;
   const api = axios.create({ baseURL: API_URL });
   api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');

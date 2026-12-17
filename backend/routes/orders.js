@@ -242,12 +242,23 @@ router.get('/assigned', auth, allowRoles('Staff', 'Tailor'), async (req, res) =>
 });
 
 // Get order by id
-router.get('/:id', auth, allowRoles('Admin', 'Staff'), async (req, res) => {
+router.get('/:id', auth, allowRoles('Admin', 'Staff', 'Tailor'), async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('customer', 'name phone');
+    const order = await Order.findById(req.params.id)
+      .populate('customer', 'name phone email')
+      .populate('fabric', 'name color imageUrl type')
+      .populate('assignedTailor', 'name email');
+      
     if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+    
+    // Security check: If tailor, ensure order is assigned to them
+    if (req.user.role === 'Tailor' && order.assignedTailor?._id.toString() !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'Access denied: Order not assigned to you' });
+    }
+    
     res.json({ success: true, order });
   } catch (e) {
+    console.error('❌ Error fetching order details:', e);
     res.status(500).json({ success: false, message: 'Server error' });
   }
 });
@@ -821,47 +832,61 @@ router.put('/:id/status', auth, allowRoles('Admin', 'Staff', 'Tailor'), async (r
     console.log('✅ Order status saved to database');
     
     // Send completion email to customer (non-blocking)
-    if (status === 'Completed' && order.customer?.email) {
+    if ((status === 'Ready' || status === 'Completed') && order.customer) {
       try {
-        const nodemailer = require('nodemailer');
-        const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
-        const smtpPort = Number((process.env.SMTP_PORT || '587').toString().trim());
-        const smtpUser = (process.env.SMTP_USER || '').toString().trim();
-        const smtpPass = (process.env.SMTP_PASS || '').toString().replace(/\s/g, '').trim();
-        const fromName = (process.env.MAIL_FROM || 'StyleHub').toString().replace(/<.*?>/, '').trim();
-        const mailFrom = `"${fromName}" <${smtpUser || 'no-reply@stylehub.local'}>`;
-        const portalUrl = process.env.PORTAL_URL || 'http://localhost:3000';
+        const fullOrder = await Order.findById(order._id).populate({
+          path: 'customer',
+          populate: { path: 'user', select: 'email' }
+        });
         
-        if (smtpUser && smtpPass) {
-          const transporter = nodemailer.createTransport({
-            host: smtpHost,
-            port: smtpPort,
-            secure: smtpPort === 465,
-            auth: { user: smtpUser, pass: smtpPass }
-          });
+        let customerEmail = fullOrder?.customer?.email;
         
-          const orderIdShort = String(order._id).slice(-6).toUpperCase();
-          const itemType = order.itemType || order.items?.[0]?.name || 'Order';
-          const customerName = order.customer?.name || 'Customer';
-        
-          await transporter.sendMail({
-            from: mailFrom,
-            to: order.customer.email,
-            subject: `Your StyleHub order #${orderIdShort} is finished`,
-            html: `
-              <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111">
-                <p>Hi ${customerName},</p>
-                <p>Your ${itemType} (Order #${orderIdShort}) has been marked as <strong>Finished</strong>.</p>
-                <p>You can review details and arrange pickup or delivery from your portal:</p>
-                <p><a href="${portalUrl}/portal/orders" style="background:#ee3a6a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open Customer Portal</a></p>
-                <p style="color:#666">If you did not expect this message, please contact the boutique.</p>
-                <p>— StyleHub</p>
-              </div>
-            `
-          });
-          console.log('📧 Completion email sent to customer:', order.customer.email);
-        } else {
-          console.warn('⚠️ SMTP credentials missing, skipping email send');
+        // Fallback to linked user account email if customer profile email is missing
+        if (!customerEmail && fullOrder?.customer?.user?.email) {
+          customerEmail = fullOrder.customer.user.email;
+        }
+
+        if (customerEmail) {
+          const nodemailer = require('nodemailer');
+          const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
+          const smtpPort = Number((process.env.SMTP_PORT || '587').toString().trim());
+          const smtpUser = (process.env.SMTP_USER || '').toString().trim();
+          const smtpPass = (process.env.SMTP_PASS || '').toString().replace(/\s/g, '').trim();
+          const fromName = (process.env.MAIL_FROM || 'StyleHub').toString().replace(/<.*?>/, '').trim();
+          const mailFrom = `"${fromName}" <${smtpUser || 'no-reply@stylehub.local'}>`;
+          const portalUrl = process.env.PORTAL_URL || 'http://localhost:3000';
+          
+          if (smtpUser && smtpPass) {
+            const transporter = nodemailer.createTransport({
+              host: smtpHost,
+              port: smtpPort,
+              secure: smtpPort === 465,
+              auth: { user: smtpUser, pass: smtpPass }
+            });
+          
+            const orderIdShort = String(order._id).slice(-6).toUpperCase();
+            const itemType = order.itemType || order.items?.[0]?.name || 'Order';
+            const customerName = fullOrder.customer?.name || 'Customer';
+          
+            await transporter.sendMail({
+              from: mailFrom,
+              to: customerEmail,
+              subject: `Your StyleHub order #${orderIdShort} is ready`,
+              html: `
+                <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111">
+                  <p>Hi ${customerName},</p>
+                  <p>Your ${itemType} (Order #${orderIdShort}) has been marked as <strong>${status === 'Ready' ? 'Ready' : 'Finished'}</strong>.</p>
+                  <p>You can review details and arrange pickup or delivery from your portal:</p>
+                  <p><a href="${portalUrl}/portal/orders" style="background:#ee3a6a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Open Customer Portal</a></p>
+                  <p style="color:#666">If you did not expect this message, please contact the boutique.</p>
+                  <p>— StyleHub</p>
+                </div>
+              `
+            });
+            console.log('📧 Completion email sent to customer:', customerEmail);
+          } else {
+            console.warn('⚠️ SMTP credentials missing, skipping email send');
+          }
         }
       } catch (mailErr) {
         console.warn('⚠️ Failed to send completion email (non-critical):', mailErr.message);

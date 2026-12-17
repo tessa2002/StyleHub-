@@ -30,6 +30,7 @@ import MyOrders from './pages/tailor/MyOrders';
 import InProgress from './pages/tailor/InProgress';
 import ReadyToDeliver from './pages/tailor/ReadyToDeliver';
 import EnhancedOrderDetails from './pages/tailor/EnhancedOrderDetails';
+import TailorAppointments from './pages/tailor/Appointments';
 // Admin Dashboard Components
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminCustomers from './pages/admin/Customers';
@@ -250,7 +251,7 @@ function App() {
             path="/dashboard/tailor/orders"
             element={
               <ProtectedRoute allowedRoles={["Tailor"]}>
-                <TailorDashboard />
+                <MyOrders />
               </ProtectedRoute>
             }
           />
@@ -263,18 +264,18 @@ function App() {
             }
           />
           <Route
-            path="/dashboard/tailor/in-progress"
-            element={
-              <ProtectedRoute allowedRoles={["Tailor"]}>
-                <InProgress />
-              </ProtectedRoute>
-            }
-          />
-          <Route
             path="/dashboard/tailor/ready"
             element={
               <ProtectedRoute allowedRoles={["Tailor"]}>
                 <ReadyToDeliver />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/tailor/appointments"
+            element={
+              <ProtectedRoute allowedRoles={["Tailor"]}>
+                <TailorAppointments />
               </ProtectedRoute>
             }
           />

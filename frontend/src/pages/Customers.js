@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import API_URL from '../config';
 import { Link } from 'react-router-dom';
 import './Customers.css';  // New CSS file for styling
 
@@ -10,7 +11,7 @@ const Customers = () => {
 
   const fetchCustomers = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/customers');
+      const response = await axios.get(`${API_URL}/api/customers`);
       if (response.data.success) {
         setCustomers(response.data.customers);
         setCustomersRef(response.data.customers);
@@ -29,7 +30,7 @@ const Customers = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this customer?')) {
       try {
-        await axios.delete(`http://localhost:5000/api/customers/${id}`);
+        await axios.delete(`${API_URL}/api/customers/${id}`);
         setCustomers(customers.filter(customer => customer._id !== id));
       } catch (error) {
         console.error('Failed to delete customer:', error);

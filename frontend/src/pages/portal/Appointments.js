@@ -16,6 +16,11 @@ const Appointments = () => {
   const [error, setError] = useState('');
   const [showBookingFlow, setShowBookingFlow] = useState(true); // Default to booking flow as in screenshot
   
+  // Extract parameters from URL
+  const orderId = searchParams.get('orderId');
+  const tailorId = searchParams.get('tailorId');
+  const tailorName = searchParams.get('tailorName');
+  
   // Available services
   const services = [
     { name: 'Bespoke Suit Fitting', duration: '45 Minutes', image: 'https://images.unsplash.com/photo-1594932224828-b4b05a832974?q=80&w=800&auto=format&fit=crop' },
@@ -80,6 +85,9 @@ const Appointments = () => {
             toast.success('Appointment booked successfully!');
           }}
           services={services}
+          orderId={orderId}
+          tailorId={tailorId}
+          tailorName={tailorName}
         />
       </main>
     </div>

@@ -50,11 +50,11 @@ const EnhancedOrderDetails = () => {
       // Try tailor-specific endpoint first
       await axios.put(`/api/tailor/orders/${orderId}/status`, { status: newStatus });
       
-      if (newStatus === 'Completed') {
-        alert('✅ Order marked as finished! The customer and admin have been notified.');
+      if (newStatus === 'Ready') {
+        alert('✅ Order marked as finished! It is now in the "Ready to Deliver" list.');
         // Navigate back to orders list after completion
         setTimeout(() => {
-          navigate('/dashboard/tailor/new-orders');
+          navigate('/dashboard/tailor/ready');
         }, 1500);
       } else {
         alert(`✅ Order moved to ${newStatus} stage!`);
@@ -66,9 +66,9 @@ const EnhancedOrderDetails = () => {
       try {
         await axios.put(`/api/orders/${orderId}/status`, { status: newStatus });
         alert(`✅ Order status updated to ${newStatus}!`);
-        if (newStatus === 'Completed') {
+        if (newStatus === 'Ready') {
           setTimeout(() => {
-            navigate('/dashboard/tailor/new-orders');
+            navigate('/dashboard/tailor/ready');
           }, 1500);
         } else {
           fetchOrderDetails();
@@ -119,9 +119,8 @@ const EnhancedOrderDetails = () => {
           </div>
           <nav className="hidden md:flex items-center gap-6">
             <a className="text-sm font-semibold hover:text-primary transition-colors cursor-pointer" onClick={() => navigate('/dashboard/tailor/new-orders')}>Orders</a>
-            <a className="text-sm font-semibold hover:text-primary transition-colors cursor-pointer">Inventory</a>
-            <a className="text-sm font-semibold hover:text-primary transition-colors cursor-pointer">Customers</a>
-            <a className="text-sm font-semibold hover:text-primary transition-colors cursor-pointer">Reports</a>
+            <a className="text-sm font-semibold hover:text-primary transition-colors cursor-pointer" onClick={() => navigate('/dashboard/tailor/ready')}>Ready</a>
+            <a className="text-sm font-semibold hover:text-primary transition-colors cursor-pointer" onClick={() => navigate('/dashboard/tailor/orders')}>History</a>
           </nav>
         </div>
         <div className="flex items-center gap-4">
@@ -482,7 +481,7 @@ const EnhancedOrderDetails = () => {
             className="w-full sm:w-auto min-w-[200px] flex items-center justify-center gap-2 py-4 px-8 rounded-xl font-black uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all shadow-lg text-white"
             style={{backgroundColor: '#ee3a6a'}}
             onClick={() => handleStageUpdate('Cutting')}
-            disabled={order.status === 'Cutting' || order.status === 'Stitching' || order.status === 'Fitting' || order.status === 'Completed'}
+            disabled={order.status === 'Cutting' || order.status === 'Stitching' || order.status === 'Trial' || order.status === 'Ready'}
           >
             <span className="material-symbols-outlined font-bold">content_cut</span>
             Start Cutting
@@ -499,8 +498,8 @@ const EnhancedOrderDetails = () => {
           <button 
             className="w-full sm:w-auto min-w-[200px] flex items-center justify-center gap-2 py-4 px-8 rounded-xl font-black uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all shadow-lg text-white"
             style={{backgroundColor: '#ee3a6a'}}
-            onClick={() => handleStageUpdate('Completed')}
-            disabled={order.status === 'Completed'}
+            onClick={() => handleStageUpdate('Ready')}
+            disabled={order.status === 'Ready' || order.status === 'Delivered'}
           >
             <span className="material-symbols-outlined font-bold">verified</span>
             Mark as Finished

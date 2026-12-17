@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { FaChevronLeft, FaChevronRight, FaInfoCircle, FaEdit, FaArrowRight } from 'react-icons/fa';
 import './AppointmentBookingFlow.css';
 
-const AppointmentBookingFlow = ({ editingAppointment, onClose, onSuccess, services }) => {
+const AppointmentBookingFlow = ({ editingAppointment, onClose, onSuccess, services, orderId, tailorId, tailorName }) => {
   const [step, setStep] = useState(0); // 0: Service Selection, 1: Time Selection
   const [selectedDate, setSelectedDate] = useState(new Date()); // Default to today
   const [selectedTime, setSelectedTime] = useState('09:30 AM');
@@ -84,7 +84,9 @@ const AppointmentBookingFlow = ({ editingAppointment, onClose, onSuccess, servic
       const appointmentData = {
         service: selectedService.name,
         scheduledAt: scheduledAt.toISOString(),
-        notes: `Booked via new flow`
+        notes: `Booked via new flow${tailorName ? ` with ${tailorName}` : ''}`,
+        relatedOrder: orderId || undefined,
+        assignedTailor: tailorId || undefined
       };
 
       if (editingAppointment) {
@@ -179,6 +181,20 @@ const AppointmentBookingFlow = ({ editingAppointment, onClose, onSuccess, servic
                   <div className="selection-header">
                     <div>
                       <span className="service-badge">PREMIUM SERVICE</span>
+                      {tailorName && (
+                        <span className="tailor-badge" style={{ 
+                          backgroundColor: '#FF3366', 
+                          color: 'white', 
+                          fontSize: '0.65rem', 
+                          padding: '2px 8px', 
+                          borderRadius: '12px', 
+                          fontWeight: 'bold',
+                          marginLeft: '8px',
+                          verticalAlign: 'middle'
+                        }}>
+                          WITH {tailorName.toUpperCase()}
+                        </span>
+                      )}
                       <h3 className="service-name">{selectedService.name}</h3>
                     </div>
                     <button className="edit-selection-btn" onClick={() => setStep(0)}><FaEdit /></button>

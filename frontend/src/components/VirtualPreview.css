@@ -3,7 +3,8 @@
  .vp-container{position:relative;width:80%;max-width:380px;height:85%;margin:0 auto;top:50%;transform:translateY(-50%)}
  .vp-layer{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:auto;object-fit:contain;animation:vpFade .3s ease-in}
  .vp-layer.body{z-index:1}
- .vp-layer.style{z-index:2}
- .vp-layer.neckline{z-index:3}
- .vp-layer.sleeve{z-index:4}
+ .vp-layer.garment{z-index:2}
+ .vp-layer.style{z-index:3}
+ .vp-layer.neckline{z-index:4}
+ .vp-layer.sleeve{z-index:5}
  @keyframes vpFade{from{opacity:0}to{opacity:1}}

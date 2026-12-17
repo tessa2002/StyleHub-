@@ -22,8 +22,9 @@ CORS(app)  # Enable CORS for all routes
 print("Initializing body estimation models...")
 print("  - Body ML (Tabular Data)")
 body_ml_model = BodyMLModel()
-# print("  - Body Pose (Image Data)")
-# body_pose_model = BodyMeasurementModel()
+print("  - Body Pose (Image Data)")
+from models.body_measurement import BodyMeasurementModel
+body_pose_model = BodyMeasurementModel()
 print("Models initialized.")
 
 @app.route('/health', methods=['GET'])
@@ -50,74 +51,71 @@ def predict_body_measurement():
         data = request.get_json()
         
         # 1. If image is provided, use pose model to get shoulder width first
-        # if 'image' in data and data['image']:
-        #     height_ref = data.get('height_cm', 165)
-        #     weight_ref = data.get('weight_kg', 70)
-        #     
-        #     # Use pose model
-        #     pose_result, err = body_pose_model.estimate_measurements(
-        #         data['image'], 
-        #         user_height_cm=height_ref,
-        #         user_weight_kg=weight_ref
-        #     )
-        #     
-        #     if err:
-        #         return jsonify({'success': False, 'error': f'Pose detection failed: {err}'}), 400
-        #     
-        #     # Use the shoulder width from pose model to feed into ML model
-        #     detected_shoulder = pose_result['measurements'].get('Shoulder', 40.0)
-        #     
-        #     # Use ML model to refine other measurements
-        #     ml_result = body_ml_model.predict(
-        #         height_ref, 
-        #         weight_ref, 
-        #         detected_shoulder
-        #     )
-        #     
-        #     if 'error' in ml_result:
-        #         return jsonify({'success': False, 'error': ml_result['error']}), 400
-        #         
-        #     # Merge results
-        #     final_prediction = {
-        #         **ml_result,
-        #         'annotated_image': pose_result.get('annotated_image'),
-        #         'raw_pose_measurements': pose_result['measurements']
-        #     }
-        #     
-        #     return jsonify({
-        #         'success': True,
-        #         'prediction': final_prediction
-        #     })
+        if 'image' in data and data['image']:
+            height_ref = data.get('height_cm', 165)
+            weight_ref = data.get('weight_kg', 70)
+            
+            # Use pose model
+            pose_result, err = body_pose_model.estimate_measurements(
+                data['image'], 
+                user_height_cm=height_ref,
+                user_weight_kg=weight_ref
+            )
+            
+            if err:
+                print(f"⚠️ Pose detection warning: {err}")
+                # Fallback to ML model only if pose fails
+            else:
+                # Use the shoulder width from pose model to feed into ML model
+                detected_shoulder = pose_result['measurements'].get('Shoulder', 40.0)
+                
+                # Use ML model to refine other measurements
+                ml_result = body_ml_model.predict(
+                    height_ref, 
+                    weight_ref, 
+                    detected_shoulder
+                )
+                
+                if 'error' not in ml_result:
+                    # Merge results
+                    final_prediction = {
+                        **ml_result,
+                        'annotated_image': pose_result.get('annotated_image'),
+                        'raw_pose_measurements': pose_result['measurements'],
+                        'source': 'ai_pose_refinement'
+                    }
+                    
+                    return jsonify({
+                        'success': True,
+                        'prediction': final_prediction
+                    })
 
-        # 2. Standard flow (manual inputs)
-        required_fields = ['height_cm', 'weight_kg', 'shoulder_width_cm']
-        for field in required_fields:
-            if field not in data:
-                return jsonify({'error': f'Missing required field: {field}'}), 400
+        # 2. Standard flow (manual inputs or pose fallback)
+        height_ref = data.get('height_cm', 165)
+        weight_ref = data.get('weight_kg', 70)
+        shoulder_ref = data.get('shoulder_width_cm', 40)
         
         # Make prediction
         result = body_ml_model.predict(
-            data['height_cm'], 
-            data['weight_kg'], 
-            data['shoulder_width_cm']
+            height_ref, 
+            weight_ref, 
+            shoulder_ref
         )
         
         if 'error' in result:
-            return jsonify({
-                'success': False,
-                'error': result['error']
-            }), 400
+            return jsonify({'success': False, 'error': result['error']}), 400
             
         return jsonify({
             'success': True,
-            'prediction': result
+            'prediction': {
+                **result,
+                'source': 'ai_tabular_prediction'
+            }
         })
-    
+
     except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+        print(f"❌ API Error: {str(e)}")
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/models/status', methods=['GET'])
 def get_models_status():

@@ -223,211 +223,159 @@ const MyOrders = () => {
     navigate('/login');
   };
 
-  if (loading) {
-    return (
-      <div className="tailor-layout">
-        <TailorSidebar 
-          collapsed={sidebarCollapsed}
-          onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-          onLogout={handleLogout}
-        />
-        <div className={`tailor-main-content ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-          <div className="my-orders-page">
-            <div className="loading-state">
-              <div className="loading-spinner"></div>
-              <p>Loading orders...</p>
-            </div>
+  return (
+    <div className="flex h-screen overflow-hidden bg-white font-sans">
+      {/* Sidebar - Consistent with Dashboard */}
+      <aside className="w-64 bg-white border-r border-slate-100 flex flex-col h-full z-20">
+        <div className="p-8 flex items-center gap-3 cursor-pointer" onClick={() => navigate('/dashboard/tailor')}>
+          <div className="w-10 h-10 rounded-xl bg-[#FF3366] flex items-center justify-center text-white shadow-lg shadow-[#FF3366]/20">
+            <span className="material-symbols-outlined text-2xl">apparel</span>
+          </div>
+          <div>
+            <h1 className="text-[#FF3366] font-extrabold text-xl leading-tight tracking-tight">TailorFlow</h1>
+            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">Production Pro</p>
           </div>
         </div>
-      </div>
-    );
-  }
 
-  return (
-    <div className="tailor-layout">
-      <TailorSidebar 
-        collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-        onLogout={handleLogout}
-      />
-      <div className={`tailor-main-content ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-        <div className="my-orders-page">
-          {/* Page Header */}
-          <div className="page-header">
-            <div className="header-left">
-              <h1>📋 My Orders</h1>
-              <p>All orders assigned to you</p>
+        <nav className="flex-1 px-6 py-4 space-y-2">
+          <div className="flex items-center gap-3 px-5 py-3 rounded-xl text-slate-400 hover:text-[#FF3366] transition-all font-medium cursor-pointer" onClick={() => navigate('/dashboard/tailor')}>
+            <span className="material-symbols-outlined">dashboard</span>
+            <span>Dashboard</span>
+          </div>
+          <div className="flex items-center gap-3 px-5 py-3 rounded-xl text-slate-400 hover:text-[#FF3366] transition-all font-medium cursor-pointer" onClick={() => navigate('/dashboard/tailor/new-orders')}>
+            <span className="material-symbols-outlined">notifications_active</span>
+            <span>New Orders</span>
+          </div>
+          <div className="flex items-center gap-3 px-5 py-3 rounded-xl text-slate-400 hover:text-[#FF3366] transition-all font-medium cursor-pointer" onClick={() => navigate('/dashboard/tailor/appointments')}>
+            <span className="material-symbols-outlined">calendar_today</span>
+            <span>Appointments</span>
+          </div>
+          <div className="flex items-center gap-3 px-5 py-3 rounded-xl text-slate-400 hover:text-[#FF3366] transition-all font-medium cursor-pointer" onClick={() => navigate('/dashboard/tailor/ready')}>
+            <span className="material-symbols-outlined">check_circle</span>
+            <span>Ready for Delivery</span>
+          </div>
+          <div className="flex items-center gap-3 px-5 py-3 rounded-xl bg-[#FF3366] text-white font-semibold shadow-lg shadow-[#FF3366]/25 cursor-pointer">
+            <span className="material-symbols-outlined">inventory_2</span>
+            <span>Order History</span>
+          </div>
+        </nav>
+
+        <div className="p-6 border-t border-slate-50">
+          <div className="flex items-center gap-3 p-3 rounded-2xl border border-slate-100 hover:border-[#FF3366]/20 transition-colors cursor-pointer" onClick={handleLogout}>
+            <div 
+              className="w-10 h-10 rounded-full bg-cover bg-center ring-2 ring-[#FF3366]/10"
+              style={{backgroundImage: `url('https://ui-avatars.com/api/?name=${user?.name || 'Tailor'}&background=FF3366&color=fff')`}}
+            ></div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-slate-900 truncate">{user?.name || 'Master Tailor'}</p>
+              <p className="text-xs text-slate-400 truncate">Logout</p>
             </div>
-            <button className="btn-refresh" onClick={fetchOrders} disabled={loading}>
-              <FaRedo className={loading ? 'spinning' : ''} />
-              Refresh
+            <span className="material-symbols-outlined text-slate-300 text-sm hover:text-[#FF3366] transition-colors">logout</span>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col overflow-hidden bg-white">
+        <header className="h-24 flex items-center justify-between px-10 bg-white border-b border-slate-50">
+          <div className="flex items-center gap-4">
+            <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Order History</h2>
+          </div>
+          <div className="flex items-center gap-6">
+            <button className="w-12 h-12 rounded-2xl bg-white border border-slate-100 text-slate-400 hover:text-[#FF3366] hover:border-[#FF3366]/20 flex items-center justify-center transition-all" onClick={fetchOrders}>
+              <span className="material-symbols-outlined">refresh</span>
             </button>
           </div>
+        </header>
 
-          {/* Filters & Search */}
-          <div className="filters-section">
-            {/* Search Bar */}
-            <div className="search-box">
-              <FaSearch />
+        <div className="flex-1 overflow-y-auto p-10">
+          {/* Search & Filters */}
+          <div className="flex flex-wrap gap-4 mb-8 bg-slate-50 p-6 rounded-[2rem] border border-slate-100">
+            <div className="flex-1 min-w-[300px] relative">
+              <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-300">search</span>
               <input 
                 type="text"
-                placeholder="Search by Order ID or Dress Type..."
+                placeholder="Search by ID, client or dress type..."
+                className="w-full pl-12 pr-4 py-3 rounded-xl border-none focus:ring-2 focus:ring-[#FF3366]/20 outline-none text-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-
-            {/* Filter Dropdowns */}
-            <div className="filter-group">
-              <div className="filter-item">
-                <FaFilter />
-                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="all">All Status</option>
-                  <option value="not-started">Not Started</option>
-                  <option value="in-progress">In Progress</option>
-                  <option value="ready">Ready</option>
-                </select>
-              </div>
-
-              <div className="filter-item">
-                <FaExclamationCircle />
-                <select value={urgencyFilter} onChange={(e) => setUrgencyFilter(e.target.value)}>
-                  <option value="all">All Urgency</option>
-                  <option value="very-urgent">Very Urgent</option>
-                  <option value="urgent">Urgent</option>
-                  <option value="normal">Normal</option>
-                </select>
-              </div>
-
-              <div className="filter-item">
-                <FaSort />
-                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                  <option value="dueDate">Sort by Due Date</option>
-                  <option value="urgency">Sort by Urgency</option>
-                  <option value="status">Sort by Status</option>
-                </select>
-              </div>
-            </div>
+            <select 
+              className="px-6 py-3 rounded-xl border-none bg-white text-sm font-bold text-slate-600 focus:ring-2 focus:ring-[#FF3366]/20 outline-none"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="all">All Status</option>
+              <option value="not-started">Not Started</option>
+              <option value="in-progress">In Progress</option>
+              <option value="ready">Ready/Delivered</option>
+            </select>
+            <select 
+              className="px-6 py-3 rounded-xl border-none bg-white text-sm font-bold text-slate-600 focus:ring-2 focus:ring-[#FF3366]/20 outline-none"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="dueDate">Due Date</option>
+              <option value="status">Status</option>
+            </select>
           </div>
 
-          {/* Stats Summary */}
-          <div className="orders-summary">
-            <div className="summary-item">
-              <span className="label">Total Orders:</span>
-              <span className="value">{filteredOrders.length}</span>
-            </div>
-            <div className="summary-item">
-              <span className="label">Not Started:</span>
-              <span className="value">{filteredOrders.filter(o => getOrderStatus(o) === 'not-started').length}</span>
-            </div>
-            <div className="summary-item">
-              <span className="label">In Progress:</span>
-              <span className="value">{filteredOrders.filter(o => getOrderStatus(o) === 'in-progress').length}</span>
-            </div>
-            <div className="summary-item">
-              <span className="label">Ready:</span>
-              <span className="value">{filteredOrders.filter(o => getOrderStatus(o) === 'ready').length}</span>
-            </div>
-          </div>
-
-          {/* Orders Table */}
+          {/* Table */}
           {filteredOrders.length === 0 ? (
-            <div className="empty-state">
-              <FaTshirt className="empty-icon" />
-              <h3>No Orders Found</h3>
-              <p>
-                {searchTerm || statusFilter !== 'all' || urgencyFilter !== 'all'
-                  ? 'Try adjusting your filters or search term.'
-                  : 'You have no orders assigned yet.'}
-              </p>
+            <div className="text-center py-32 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
+              <span className="material-symbols-outlined text-6xl text-slate-200 mb-6">inventory_2</span>
+              <h3 className="text-xl font-extrabold text-slate-900 mb-2">No orders found</h3>
+              <p className="text-slate-400 max-w-xs mx-auto">Try adjusting your filters or search term.</p>
             </div>
           ) : (
-            <div className="orders-table-container">
-              <table className="orders-table">
-                <thead>
+            <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-sm">
+              <table className="w-full text-left">
+                <thead className="bg-slate-50 border-b border-slate-100">
                   <tr>
-                    <th>Order ID</th>
-                    <th>Customer</th>
-                    <th>Dress Type</th>
-                    <th>Order Date</th>
-                    <th>Due Date</th>
-                    <th>Urgency</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-widest">Order Details</th>
+                    <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-widest">Deadline</th>
+                    <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-widest">Status</th>
+                    <th className="px-8 py-5 text-xs font-extrabold text-slate-400 uppercase tracking-widest">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-50">
                   {filteredOrders.map((order) => {
-                    const urgency = getUrgency(order);
                     const status = getOrderStatus(order);
-                    const isActionLoading = actionLoading === order._id;
-
                     return (
-                      <tr key={order._id} className={`order-row ${urgency}`}>
-                        <td className="order-id-cell">
-                          #{String(order._id).slice(-6).toUpperCase()}
-                        </td>
-                        <td>
-                          <div className="customer-info">
-                            <FaUser className="icon" />
-                            {maskCustomerName(order.customer?.name || order.customerName)}
+                      <tr key={order._id} className="hover:bg-slate-50/50 transition-colors">
+                        <td className="px-8 py-6">
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-xl bg-[#FF3366]/5 flex items-center justify-center text-[#FF3366] border border-[#FF3366]/10">
+                              <span className="material-symbols-outlined text-2xl">checkroom</span>
+                            </div>
+                            <div>
+                              <p className="font-bold text-slate-900 text-base">{order.itemType || 'Custom Order'}</p>
+                              <p className="text-xs text-slate-400 font-medium">
+                                ID: #{String(order._id).slice(-5).toUpperCase()} • Client: {maskCustomerName(order.customer?.name || order.customerName)}
+                              </p>
+                            </div>
                           </div>
                         </td>
-                        <td>
-                          <div className="dress-type">
-                            <FaTshirt className="icon" />
-                            {order.itemType || 'Custom'}
-                          </div>
+                        <td className="px-8 py-6 text-sm font-bold text-slate-600">
+                          {formatDate(order.expectedDelivery || order.deliveryDate)}
                         </td>
-                        <td>{formatDate(order.orderDate || order.createdAt)}</td>
-                        <td>
-                          <div className="due-date">
-                            <FaCalendarAlt className="icon" />
-                            {formatDate(order.expectedDelivery || order.deliveryDate)}
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`urgency-badge ${urgency}`}>
-                            {getUrgencyLabel(urgency)}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`status-badge ${status}`}>
+                        <td className="px-8 py-6">
+                          <span className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase ${
+                            status === 'ready' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 
+                            status === 'in-progress' ? 'bg-amber-50 text-amber-600 border border-amber-100' : 
+                            'bg-slate-50 text-slate-600 border border-slate-100'
+                          }`}>
                             {getOrderStatusLabel(order)}
                           </span>
                         </td>
-                        <td className="actions-cell">
-                          <div className="action-buttons">
-                            {status === 'not-started' && (
-                              <button 
-                                className="btn-action btn-start"
-                                onClick={() => handleStartWork(order._id)}
-                                disabled={isActionLoading}
-                              >
-                                <FaPlay /> {isActionLoading ? 'Starting...' : 'Start Work'}
-                              </button>
-                            )}
-                            {status === 'in-progress' && (
-                              <button 
-                                className="btn-action btn-ready"
-                                onClick={() => handleMarkReady(order._id)}
-                                disabled={isActionLoading}
-                              >
-                                <FaCheck /> {isActionLoading ? 'Updating...' : 'Mark Ready'}
-                              </button>
-                            )}
-                            {status === 'ready' && (
-                              <span className="completed-label">
-                                <FaCheckCircle /> Completed
-                              </span>
-                            )}
-                            <button 
-                              className="btn-action btn-view"
-                              onClick={() => handleViewDetails(order._id)}
-                            >
-                              <FaEye /> Details
-                            </button>
-                          </div>
+                        <td className="px-8 py-6">
+                          <button 
+                            onClick={() => handleViewDetails(order._id)}
+                            className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-[10px] font-extrabold tracking-widest uppercase hover:bg-[#FF3366] transition-all"
+                          >
+                            Details
+                          </button>
                         </td>
                       </tr>
                     );
@@ -437,7 +385,7 @@ const MyOrders = () => {
             </div>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 };

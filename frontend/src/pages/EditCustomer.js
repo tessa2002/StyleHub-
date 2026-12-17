@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import API_URL from '../config';
 import { toast } from 'react-toastify';
 import './EditCustomer.css';
 
@@ -34,7 +35,7 @@ const EditCustomer = () => {
   const fetchCustomer = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`http://localhost:5000/api/customers/${id}`);
+      const res = await axios.get(`${API_URL}/api/customers/${id}`);
       // Ensure measurements object exists
       setCustomer({
         ...res.data.customer,
@@ -110,7 +111,7 @@ const EditCustomer = () => {
         notes: customer.notes || ''
       };
 
-      await axios.put(`http://localhost:5000/api/customers/${id}`, payload);
+      await axios.put(`${API_URL}/api/customers/${id}`, payload);
       toast.success('Customer updated successfully');
       navigate('/customers');
     } catch (err) {

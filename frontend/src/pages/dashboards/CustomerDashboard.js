@@ -8,7 +8,8 @@ import {
   FaMapMarkerAlt, 
   FaRegClock,
   FaRobot,
-  FaPaperPlane
+  FaPaperPlane,
+  FaMicrophone
 } from 'react-icons/fa';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../context/AuthContext';
@@ -24,6 +25,13 @@ export const CustomerDashboard = () => {
     { role: 'assistant', content: `Hello ${user?.name?.split(' ')[0] || 'there'}! Need help with measurements or fabric choices? I'm here to assist.` }
   ]);
 
+  const knowledgeBase = {
+    "what are your business hours?": "We are open from 9 AM to 6 PM, Monday to Saturday.",
+    "do you offer alterations?": "Yes, we offer alterations for all garments purchased from us.",
+    "what is your return policy?": "You can return any item within 30 days of purchase for a full refund.",
+    "default": "I'm sorry, I don't have an answer for that. Please ask another question."
+  };
+
   const handleSendAiMessage = () => {
     if (!aiMessage.trim()) return;
 
@@ -35,19 +43,40 @@ export const CustomerDashboard = () => {
 
     // Simulate AI response based on keywords
     setTimeout(() => {
-      let response = "I've received your request. I'm analyzing your measurement history and current style trends to provide the best recommendation. How else can I help?";
-      
       const lowerMsg = userMsg.toLowerCase();
-      if (lowerMsg.includes('style') || lowerMsg.includes('look')) {
-        response = "Based on your previous orders, you seem to prefer formal styles. Have you checked our new Italian silk collection?";
-      } else if (lowerMsg.includes('fabric') || lowerMsg.includes('material')) {
-        response = "For the current season, I recommend breathable linen or premium cotton. Would you like to see our fabric catalog?";
-      } else if (lowerMsg.includes('measurement') || lowerMsg.includes('size')) {
-        response = "Your last measurements were updated 2 months ago. Would you like to book a new fitting session to ensure perfect accuracy?";
-      }
+      const response = knowledgeBase[lowerMsg] || knowledgeBase["default"];
       
       setChatHistory(prev => [...prev, { role: 'assistant', content: response }]);
+      speak(response);
     }, 1000);
+  };
+
+  const handleVoiceInput = () => {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+
+    recognition.onresult = (event) => {
+      const speechResult = event.results[0][0].transcript;
+      setAiMessage(speechResult);
+    };
+
+    recognition.onspeechend = () => {
+      recognition.stop();
+    };
+
+    recognition.onerror = (event) => {
+      console.error('Speech recognition error detected: ' + event.error);
+    };
+  };
+
+  const speak = (text) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
   };
 
   useEffect(() => {
@@ -326,6 +355,7 @@ export const CustomerDashboard = () => {
                   onKeyPress={(e) => e.key === 'Enter' && handleSendAiMessage()}
                 />
                 <button className="btn-send" onClick={handleSendAiMessage}><FaPaperPlane /></button>
+                <button className="btn-mic" onClick={handleVoiceInput}><FaMicrophone /></button>
               </div>
             </div>
           </div>

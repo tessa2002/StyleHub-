@@ -205,6 +205,7 @@
 .status-badge-v2.delivered { background: #f0fdf4; color: #22c55e; }
 .status-badge-v2.order-placed { background: #f0f9ff; color: #0ea5e9; }
 .status-badge-v2.ready { background: #fdf2f8; color: #db2777; }
+.status-badge-v2.paid { background: #f0fdf4; color: #22c55e; }
 
 .order-item-title {
   font-size: 1.4rem;
@@ -285,6 +286,11 @@
 .action-btn.pay {
   background: #eff6ff;
   color: #3b82f6;
+}
+
+.action-btn.appointment {
+  background: #f0fdf4;
+  color: #22c55e;
 }
 
 /* Pagination V2 */

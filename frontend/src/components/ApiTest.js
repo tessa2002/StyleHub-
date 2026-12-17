@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import API_URL from '../config';
 
 const ApiTest = () => {
   const [testResults, setTestResults] = useState([]);
@@ -12,7 +13,7 @@ const ApiTest = () => {
 
     // Test 1: Basic server connection
     try {
-      const response = await axios.get('http://localhost:5000/');
+      const response = await axios.get(`${API_URL}/`);
       results.push({
         test: 'Basic Server Connection',
         status: '✅ SUCCESS',
@@ -33,7 +34,7 @@ const ApiTest = () => {
       const token = localStorage.getItem('token');
       if (token) {
         axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        const response = await axios.get('http://localhost:5000/api/auth/verify');
+        const response = await axios.get(`${API_URL}/api/auth/verify`);
         results.push({
           test: 'Auth Verify Endpoint',
           status: '✅ SUCCESS',
@@ -77,7 +78,7 @@ const ApiTest = () => {
 
     // Test 4: Portal profile endpoint (direct)
     try {
-      const response = await axios.get('http://localhost:5000/api/portal/profile');
+      const response = await axios.get(`${API_URL}/api/portal/profile`);
       results.push({
         test: 'Portal Profile Endpoint (direct)',
         status: '✅ SUCCESS',

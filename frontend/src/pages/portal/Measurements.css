@@ -364,16 +364,16 @@
   background: #db2777;
   color: white;
   border: none;
-  padding: 10px;
+  padding: 8px 4px;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .btn-ai-predict-v2:hover:not(:disabled) {
@@ -390,27 +390,27 @@
 /* AI Predictor Tool - Action Buttons */
 .ai-action-buttons-v2 {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
-.btn-ai-webcam-v2 {
+.btn-ai-webcam-v2, .btn-ai-upload-v2 {
   background: #fdf2f8;
   color: #db2777;
   border: 1px solid #db2777;
-  padding: 10px;
+  padding: 8px 4px;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
 }
 
-.btn-ai-webcam-v2:hover:not(:disabled) {
+.btn-ai-webcam-v2:hover:not(:disabled), .btn-ai-upload-v2:hover:not(:disabled) {
   background: #db2777;
   color: white;
 }

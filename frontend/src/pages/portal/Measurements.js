@@ -4,6 +4,7 @@ import DashboardLayout from '../../components/DashboardLayout';
 import './Measurements.css';
 import { FaTshirt, FaSlidersH, FaQuestionCircle, FaMagic, FaRuler, FaCheckCircle, FaLock, FaRobot, FaCamera, FaSync } from 'react-icons/fa';
 import { GiTrousers } from 'react-icons/gi';
+import { toast } from 'react-toastify';
 import mlService from '../../services/mlService';
 import WebcamBodyScanner from '../../components/WebcamBodyScanner';
 
@@ -45,6 +46,7 @@ export default function MeasurementsPage() {
       );
 
       if (result.success) {
+        console.log('Prediction result received:', result.data);
         const { chest_cm, waist_cm, hips_cm, shoulder_cm, annotated_image } = result.data;
         
         // Update annotated image if available
@@ -60,22 +62,27 @@ export default function MeasurementsPage() {
         // Convert to current unit if necessary
         const factor = unit === 'IN' ? 0.393701 : 1;
         
-        setData(d => ({
-          ...d,
-          current: {
+        setData(d => {
+          const updatedCurrent = {
             ...d.current,
-            chest: (chest_cm * factor).toFixed(2),
-            waist: (waist_cm * factor).toFixed(2),
-            hips: (hips_cm * factor).toFixed(2)
-          }
-        }));
+            chest: Number((chest_cm * factor).toFixed(2)),
+            waist: Number((waist_cm * factor).toFixed(2)),
+            upperWaist: Number((waist_cm * factor).toFixed(2)),
+            hips: Number((hips_cm * factor).toFixed(2))
+          };
+          console.log('Updating measurements state with:', updatedCurrent);
+          return {
+            ...d,
+            current: updatedCurrent
+          };
+        });
         
-        alert('✨ AI successfully estimated your measurements!');
+        toast.success('✨ AI successfully estimated your measurements!');
       } else {
-        alert('❌ AI Prediction failed: ' + result.error);
+        toast.error('❌ AI Prediction failed: ' + result.error);
       }
     } catch (err) {
-      alert('❌ Error: ' + err.message);
+      toast.error('❌ Error: ' + err.message);
     } finally {
       setPredicting(false);
     }
@@ -86,6 +93,25 @@ export default function MeasurementsPage() {
     const numValue = value === '' ? 0 : Number(value);
     console.log(`ML input change: ${name} = ${numValue}`);
     setMlInputs(prev => ({ ...prev, [name]: numValue }));
+  };
+
+  const handleFileUploadMeasurement = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('❌ Please upload an image file.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target.result;
+      console.log('📸 Image uploaded from file, analyzing...');
+      toast.info('📸 Analyzing body measurements...');
+      await handlePredictMeasurements(base64);
+    };
+    reader.readAsDataURL(file);
   };
 
   useEffect(() => {
@@ -206,23 +232,13 @@ export default function MeasurementsPage() {
                 
                 <div className="body-guide-v2">
                   <div className="body-svg-container">
-                    {annotatedImage ? (
+                    {annotatedImage && (
                       <div className="annotated-image-container">
                         <img src={annotatedImage} alt="Body scan" className="annotated-img" />
                         <button className="reset-scan-btn" onClick={() => setAnnotatedImage(null)}>
                           <FaSync /> Reset Scan
                         </button>
                       </div>
-                    ) : (
-                      <svg viewBox="0 0 200 400" className="body-svg">
-                        {/* Simplified body outline/proxy */}
-                        <path d="M100 50 L130 80 L140 150 L130 250 L120 350 L80 350 L70 250 L60 150 L70 80 Z" 
-                              fill="none" stroke="#ff4d8d" strokeWidth="1" strokeOpacity="0.3" />
-                        <circle cx="100" cy="70" r="4" fill="#ff4d8d" className={activeField === 'neck' ? 'active-dot' : ''} />
-                        <circle cx="80" cy="110" r="4" fill="#ff4d8d" className={activeField === 'chest' ? 'active-dot' : ''} />
-                        <circle cx="120" cy="110" r="4" fill="#ff4d8d" className={activeField === 'chest' ? 'active-dot' : ''} />
-                        <circle cx="100" cy="130" r="4" fill="#ff4d8d" className={activeField === 'upperWaist' ? 'active-dot' : ''} />
-                      </svg>
                     )}
                   </div>
                   
@@ -254,6 +270,20 @@ export default function MeasurementsPage() {
                         <FaCamera /> Scan Body
                       </button>
                       <button 
+                        className="btn-ai-upload-v2" 
+                        onClick={() => document.getElementById('bodyPhotoUploadPage').click()}
+                        disabled={predicting}
+                      >
+                        <FaRobot /> Upload
+                      </button>
+                      <input 
+                        type="file" 
+                        id="bodyPhotoUploadPage" 
+                        hidden 
+                        accept="image/*"
+                        onChange={handleFileUploadMeasurement}
+                      />
+                      <button 
                         className="btn-ai-predict-v2" 
                         onClick={() => handlePredictMeasurements()}
                         disabled={predicting}
@@ -264,7 +294,7 @@ export default function MeasurementsPage() {
                   </div>
 
                   <div className="guide-footer-v2">
-                    {annotatedImage ? "Pose detected! Measurements updated." : "Click an input field to highlight the measurement zone."}
+                    {annotatedImage ? "Pose detected! Measurements updated." : "Enter your measurements or use the AI Predictor."}
                   </div>
                 </div>
 
